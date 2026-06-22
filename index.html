@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swaralaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap">
+  <link rel="icon" type="image/x-icon" href="img/favicon.ico">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <script src="js/sanscript.js"></script>
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Welcome / landing -->
+    <div id="panel-welcome" class="panel panel-welcome">
+      <div class="welcome-logo">Swaralaya</div>
+      <div class="welcome-title dev-text" id="welcome-title">स्वरालयम्</div>
+      <div class="welcome-sub" id="welcome-sub"></div>
+      <div class="welcome-stats" id="welcome-stats"></div>
+      <div class="welcome-scripts">
+        <span class="ws-label">Scripts →</span>
+        <span id="script-pills"></span>
+      </div>
+      <div class="welcome-footer">
+        <a href="#" class="welcome-legal-link" data-section="about">About</a>
+        <span class="welcome-footer-sep">·</span>
+        <a href="#" class="welcome-legal-link" data-section="contact">Contact</a>
+        <span class="welcome-footer-sep">·</span>
+        <a href="https://ko-fi.com/paniniyam" class="welcome-legal-link" target="_blank" rel="noopener">Support us ♥</a>
+      </div>
+    </div>
+
+    <!-- Placeholder panel (reused for all content sections until implemented) -->
+    <div id="panel-placeholder" class="panel panel-placeholder" style="display:none">
+      <div class="placeholder-wrap">
+        <div class="placeholder-icon" id="placeholder-icon"></div>
+        <div class="placeholder-title dev-text" id="placeholder-title"></div>
+        <div class="placeholder-msg">Coming soon — this section is under development.</div>
+      </div>
+    </div>
+
+    <!-- Rāga panel -->
+    <div id="panel-raga" class="panel" style="display:none"></div>
+
+    <!-- Tāḷa panel -->
+    <div id="panel-tala" class="panel" style="display:none"></div>
+
+    <!-- Kṛti panel -->
+    <div id="panel-kriti" class="panel" style="display:none"></div>
+
+    <!-- Svara panel -->
+    <div id="panel-svara" class="panel" style="display:none"></div>
+
+    <!-- About panel -->
+    <div id="panel-about" class="panel panel-about" style="display:none">
+      <div id="about-panel-nav" class="about-panel-tabs"></div>
+      <div id="about-panel-content" class="about-panel-content"></div>
+    </div>
+
+    <!-- Transliterator panel -->
+    <div id="panel-translit" class="panel" style="display:none">
+      <div class="panel-translit">
+        <h2 class="about-title">Transliterator</h2>
+        <p class="about-intro">Convert Sanskrit between scripts. Powered by <a href="https://github.com/sanskrit/sanscript" target="_blank" rel="noopener">Sanscript.js</a>.</p>
+        <div class="tl-box">
+          <div class="tl-scheme-row">
+            <div class="tl-scheme-group">
+              <span class="tl-scheme-label">Input:</span>
+              <select id="tl-from" class="tl-select"></select>
+            </div>
+            <button class="tl-swap-btn" id="tl-swap-btn">⇄ Swap</button>
+            <div class="tl-scheme-group tl-scheme-group-right">
+              <span class="tl-scheme-label">Output:</span>
+              <select id="tl-to" class="tl-select"></select>
+            </div>
+          </div>
+          <div class="tl-textarea-row">
+            <textarea id="tl-input" class="tl-input" placeholder="Enter text here…" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <div class="tl-divider">⟹</div>
+            <textarea id="tl-output" class="tl-output" readonly placeholder="Output appears here…" spellcheck="false"></textarea>
+          </div>
+          <div class="tl-footer">
+            <div class="tl-footer-left">
+              <button class="tl-action" id="tl-reverse">↔ Reverse</button>
+              <button class="tl-action" id="tl-clear">✕ Clear</button>
+            </div>
+            <div class="tl-footer-right">
+              <span class="tl-copy-ok" id="tl-copy-ok"></span>
+              <button class="tl-action" id="tl-copy">⎘ Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <!-- Top navigation bar -->
+  <nav id="bottom-bar">
+    <div class="bar-group bar-left">
+      <button class="bar-btn" id="btn-nav"    data-drawer="nav"    title="Browse contents">⫶☰</button>
+      <button class="bar-btn" id="btn-search" data-drawer="search" title="Search">🔍</button>
+    </div>
+    <div class="bar-group bar-center">
+      <span class="bar-brand dev-text">स्वरालय</span>
+    </div>
+    <div class="bar-group bar-right">
+      <button class="bar-btn" id="btn-translit" title="Transliterator">⌨️</button>
+      <div id="script-dropdown" class="script-dropdown">
+        <button class="bar-btn script-dropdown-btn" id="btn-script" title="Choose script"></button>
+        <div class="script-dropdown-menu" id="script-menu"></div>
+      </div>
+      <div id="theme-picker" class="theme-picker">
+        <button class="bar-btn theme-picker-btn" id="btn-theme" title="Choose theme">◑</button>
+        <div class="theme-picker-menu" id="theme-menu"></div>
+      </div>
+      <a class="bar-btn" href="https://ko-fi.com/paniniyam" target="_blank" rel="noopener" title="Support on Ko-fi" style="text-decoration:none;"><img src="img/kofi.png" width="24" height="24" alt="Ko-fi"></a>
+    </div>
+  </nav>
+
+  <!-- Icon bar (always-visible collapsed nav strip) -->
+  <div id="icon-bar"></div>
+
+  <!-- Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- Nav drawer (left) -->
+  <div id="drawer-nav" class="drawer drawer-left">
+    <div class="drawer-header">
+      <span class="drawer-title">Swaralaya</span>
+      <div class="drawer-header-actions">
+        <button class="drawer-pin" id="btn-pin-nav" title="Pin navigation open">📌</button>
+        <button class="drawer-close" data-drawer="nav">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="nav-tree"></div>
+  </div>
+
+  <!-- Search drawer (right) -->
+  <div id="drawer-search" class="drawer drawer-right">
+    <div class="drawer-header drawer-search-header">
+      <div class="drawer-search-wrap">
+        <input type="text" id="search-input" placeholder="Search…" autocomplete="off" spellcheck="false">
+        <button id="search-clear" class="search-clear" title="Clear">✕</button>
+      </div>
+      <button class="drawer-close" data-drawer="search">✕</button>
+    </div>
+    <div class="drawer-body" id="search-drawer-body">
+      <div class="search-loading">Search coming soon…</div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading…</div>
+    </div>
+  </div>
+
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
