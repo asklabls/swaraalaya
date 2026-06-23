@@ -483,7 +483,15 @@ function buildMelakartsPanel(panel, melaMap) {
         const m = melaMap.get(no);
         const btn = document.createElement('button');
         btn.className = 'mela-popup-item';
-        btn.innerHTML = `<span class="mela-popup-no">${no}</span>${m ? m.name : '—'}`;
+        const numSpan = document.createElement('span');
+        numSpan.className = 'mela-popup-no';
+        numSpan.textContent = no;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'dev-text';
+        nameSpan._devText = m ? m.devName : '—';
+        nameSpan.textContent = m ? translit(m.devName) : '—';
+        btn.appendChild(numSpan);
+        btn.appendChild(nameSpan);
         if (m) btn.addEventListener('click', () => { popup.style.display = 'none'; showRagaPanel(no); });
         list.appendChild(btn);
       });
@@ -549,8 +557,9 @@ function showChakraDetail(container, chakraIdx, melaNumbers, melaMap, color) {
     tile.appendChild(numEl);
 
     const nameEl = document.createElement('div');
-    nameEl.className = 'mela-detail-name';
-    nameEl.textContent = mela ? mela.name : '—';
+    nameEl.className = 'mela-detail-name dev-text';
+    nameEl._devText = mela ? mela.devName : '—';
+    nameEl.textContent = mela ? translit(mela.devName) : '—';
     tile.appendChild(nameEl);
 
     if (mela) {
@@ -602,9 +611,11 @@ async function loadRagaData() {
   for (const [name, v] of Object.entries(raw)) {
     const no = v.parent_melakarta_no;
     if (!map.has(no)) {
+      const cleanName = v.parent_melakarta_name.replace(/^\d+\s+/, '');
       map.set(no, {
         no,
-        name: v.parent_melakarta_name.replace(/^\d+\s+/, ''),
+        name: cleanName,
+        devName: Sanscript.t(cleanName, 'iast', 'devanagari'),
         ragas: [],
       });
     }
