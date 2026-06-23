@@ -1,7 +1,7 @@
-# Swaralaya (स्वरालय) — Project Notes
+# Swaraalaya (स्वरालय) — Project Notes
 
 ## Overview
-Swaralaya is a static web app for Carnatic music reference. It is a sibling to Paniniyam and shares the same shell infrastructure (themes, script switching, drawers, nav, top bar, Ko-fi) but has entirely different content panels.
+Swaraalaya is a static web app for Carnatic music reference. It is a sibling to Paniniyam and shares the same shell infrastructure (themes, script switching, drawers, nav, top bar, Ko-fi) but has entirely different content panels.
 
 ## Architecture
 - **Pure static** HTML/CSS/JS — no build system, no frameworks, no bundler.
@@ -17,14 +17,14 @@ Swaralaya is a static web app for Carnatic music reference. It is a sibling to P
 ## Theming
 - CSS variables defined on `:root` (Sandstone default) and overridden per `[data-theme]`.
 - Available themes: sandstone, slate, forest, saffron, night.
-- Theme preference persisted in `localStorage` under key `swaralaya-theme`.
+- Theme preference persisted in `localStorage` under key `swaraalaya-theme`.
 
 ## localStorage Keys
 | Key | Purpose |
 |-----|---------|
-| `swaralaya-script` | Active transliteration script |
-| `swaralaya-theme` | Active theme |
-| `swaralaya-nav-pinned` | Whether nav drawer is pinned open |
+| `swaraalaya-script` | Active transliteration script |
+| `swaraalaya-theme` | Active theme |
+| `swaraalaya-nav-pinned` | Whether nav drawer is pinned open |
 
 ## Content Panels (planned)
 - **Svara** — the 7 svaras and their variants (śuddha / vikṛta)

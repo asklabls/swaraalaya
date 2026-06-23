@@ -15,9 +15,9 @@ const SCRIPTS = [
   { id: 'itrans',     label: 'ITRANS',   name: 'ITRANS'     },
 ];
 const SCRIPT_DEFAULT = 'devanagari';
-const SETTINGS_KEY   = 'swaralaya-script';
-const THEME_KEY      = 'swaralaya-theme';
-const PIN_KEY        = 'swaralaya-nav-pinned';
+const SETTINGS_KEY   = 'swaraalaya-script';
+const THEME_KEY      = 'swaraalaya-theme';
+const PIN_KEY        = 'swaraalaya-nav-pinned';
 
 // ── Themes ────────────────────────────────────────────────────────────────────
 const THEMES = [
@@ -899,7 +899,7 @@ function showPlaceholder(book) {
 
 // ── About panel ───────────────────────────────────────────────────────────────
 const ABOUT_SECTIONS = [
-  { id: 'about',   label: 'About',   content: `<div class="about-title">Swaralaya</div><p class="about-intro">स्वरालय — Abode of Svaras. A digital reference for Carnatic music.</p><p>This site is currently under development. Content for rāgas, tāḷas, compositions, and svara references is being prepared.</p>` },
+  { id: 'about',   label: 'About',   content: `<div class="about-title">Swaraalaya</div><p class="about-intro">स्वरालय — Abode of Svaras. A digital reference for Carnatic music.</p><p>This site is currently under development. Content for rāgas, tāḷas, compositions, and svara references is being prepared.</p>` },
   { id: 'contact', label: 'Contact', content: `<div class="about-title">Contact</div><p class="about-intro">Get in touch via the Paniniyam contact form.</p>` },
   { id: 'support', label: 'Support', content: `<div class="about-title">Support</div><p class="about-intro">If you find this useful, consider supporting on <a href="https://ko-fi.com/paniniyam" target="_blank" rel="noopener">Ko-fi ♥</a></p>` },
 ];
