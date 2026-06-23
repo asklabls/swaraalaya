@@ -377,6 +377,136 @@ body.nav-pinned #drawer-nav .drawer-close { display: none; }
 
 /* ── Swaralaya-specific ───────────────────────────────────────── */
 
+/* ── Rāga panel ────────────────────────────────────────────────── */
+#panel-raga { max-width: none; margin: 0; }
+.raga-loading {
+  padding: 40px; text-align: center; color: var(--muted); font-size: .95em;
+}
+.raga-search-bar { padding: 0 0 10px; }
+.raga-search-input {
+  width: 100%; padding: 8px 14px; border-radius: var(--radius);
+  border: 1.5px solid var(--border); background: var(--bg-card);
+  font-size: .95em; color: var(--text); outline: none; font-family: inherit;
+}
+.raga-search-input:focus { border-color: var(--accent); }
+.raga-body { display: flex; gap: 0; align-items: flex-start; }
+.raga-left {
+  width: 240px; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  padding: 0 8px 20px 0;
+  position: sticky; top: 0;
+  max-height: calc(100vh - var(--bar-h) - 40px);
+  overflow-y: auto;
+}
+.raga-right { flex: 1; padding: 0 0 40px 16px; min-width: 0; }
+.raga-prompt {
+  padding: 40px 0; text-align: center;
+  color: var(--muted); font-size: .9em;
+}
+.mela-chakra { margin-bottom: 10px; }
+.chakra-label {
+  font-size: .68em; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 0 2px 3px; display: block;
+}
+.chakra-tiles { display: flex; flex-wrap: wrap; gap: 3px; }
+.mela-tile {
+  flex: 1 1 70px; min-width: 60px; max-width: 120px;
+  padding: 5px 6px; border-radius: 5px; cursor: pointer; text-align: left;
+  background: var(--bg-card); border: 1px solid var(--border);
+  transition: border-color .12s, background .12s;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.mela-tile:hover { border-color: var(--accent); background: var(--hover-bg); }
+.mela-tile.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.mela-tile.active .mela-num,
+.mela-tile.active .mela-name { color: #fff; }
+.mela-tile:disabled { opacity: .3; cursor: default; }
+.mela-num {
+  font-size: .65em; font-weight: 700; color: var(--muted); line-height: 1;
+}
+.mela-name {
+  font-size: .72em; line-height: 1.25; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Janya list */
+.janya-header {
+  font-size: .85em; font-weight: 700; color: var(--accent);
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.janya-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.janya-pill {
+  padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: .85em;
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text); transition: border-color .1s, background .1s;
+}
+.janya-pill:hover { border-color: var(--accent); background: var(--hover-bg); }
+.janya-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.janya-mela-tag {
+  font-size: .75em; opacity: .7; margin-left: 4px;
+  font-weight: 600; vertical-align: middle;
+}
+/* Rāga detail */
+.raga-detail-wrap {
+  border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px;
+}
+.raga-detail-name {
+  font-size: 1.35em; font-weight: 700; color: var(--text);
+  margin-bottom: 3px; font-family: 'Noto Sans', system-ui, sans-serif;
+}
+.raga-detail-parent {
+  font-size: .8em; color: var(--muted); margin-bottom: 14px;
+}
+.raga-scales { margin-bottom: 10px; }
+.raga-scale-row {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px;
+}
+.scale-label {
+  min-width: 94px; font-size: .76em; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.scale-aro { color: var(--accent); }
+.scale-ava { color: var(--accent2); }
+.scale-text {
+  font-size: 1em; color: var(--text); letter-spacing: .03em;
+  font-family: 'Noto Sans', system-ui, sans-serif;
+}
+/* Svara chart */
+.svara-legend {
+  font-size: .72em; color: var(--muted); margin-bottom: 8px;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.svara-leg {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 4px; font-size: .8em;
+  font-weight: 700;
+}
+.svara-chart {
+  display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px;
+}
+.svara-box {
+  text-align: center; padding: 9px 2px 5px; border-radius: 5px;
+  font-size: .75em; font-weight: 700; cursor: default; line-height: 1;
+  letter-spacing: .01em;
+}
+.svara-aro  { background: color-mix(in srgb, var(--accent) 20%, transparent); border: 1.5px solid var(--accent); color: var(--text); }
+.svara-ava  { background: color-mix(in srgb, var(--accent2) 20%, transparent); border: 1.5px solid var(--accent2); color: var(--text); }
+.svara-both { background: color-mix(in srgb, var(--accent) 15%, color-mix(in srgb, var(--accent2) 15%, transparent)); border: 1.5px solid var(--muted); color: var(--text); }
+.svara-absent { background: var(--hover-bg); border: 1.5px solid transparent; color: var(--muted); opacity: .35; }
+.svara-leg.svara-aro  { background: color-mix(in srgb, var(--accent) 25%, transparent); border: 1.5px solid var(--accent); }
+.svara-leg.svara-ava  { background: color-mix(in srgb, var(--accent2) 25%, transparent); border: 1.5px solid var(--accent2); }
+.svara-leg.svara-both { background: var(--hover-bg); border: 1.5px solid var(--muted); }
+@media (max-width: 680px) {
+  .raga-body { flex-direction: column; }
+  .raga-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 240px; position: static; padding: 0 0 8px; }
+  .raga-right { padding: 10px 0 40px; }
+  .chakra-tiles { gap: 2px; }
+  .mela-tile { flex-basis: 52px; min-width: 46px; padding: 4px 3px; }
+  .mela-name { display: none; }
+  .svara-chart { grid-template-columns: repeat(6, 1fr); }
+}
+
 /* Rāga / Tāḷa / Kṛti cards (future use) */
 .music-card {
   background: var(--bg-card); border: 1px solid var(--border);

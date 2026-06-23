@@ -31,7 +31,7 @@ const THEMES = [
 // ── Book catalogue ────────────────────────────────────────────────────────────
 const BOOKS = [
   { id: 'svara',  devName: 'स्वर',  engName: 'Svara',  type: 'placeholder', icon: 'स्व', placeholderIcon: '𝄞' },
-  { id: 'raga',   devName: 'राग',   engName: 'Rāga',   type: 'placeholder', icon: 'राग', placeholderIcon: '🎵' },
+  { id: 'raga',   devName: 'राग',   engName: 'Rāga',   type: 'raga',        icon: 'राग' },
   { id: 'tala',   devName: 'ताल',   engName: 'Tāḷa',   type: 'placeholder', icon: 'ता',  placeholderIcon: '🥁' },
   { id: 'kriti',  devName: 'कृति',  engName: 'Kṛti',   type: 'placeholder', icon: 'कृ',  placeholderIcon: '📜' },
   { id: 'about',  devName: 'About', engName: 'About',  type: 'about-menu',  icon: 'Ab',
@@ -207,6 +207,7 @@ function applyPinState() {
 // ── Panel switcher ────────────────────────────────────────────────────────────
 const PANELS = ['welcome', 'placeholder', 'raga', 'tala', 'kriti', 'svara', 'about', 'translit'];
 
+
 function showPanel(name) {
   currentPanel = name;
   PANELS.forEach(id => {
@@ -223,7 +224,15 @@ function buildNavTree() {
     const item = document.createElement('div');
     item.className = 'nav-book';
 
-    if (book.type === 'placeholder') {
+    if (book.type === 'raga') {
+      const btn = document.createElement('button');
+      btn.className = 'nav-book-btn nav-book-leaf dev-text';
+      btn._devText = book.devName;
+      btn.textContent = translit(book.devName);
+      btn.addEventListener('click', () => { closeDrawer(); showRagaPanel(); });
+      item.appendChild(btn);
+
+    } else if (book.type === 'placeholder') {
       const btn = document.createElement('button');
       btn.className = 'nav-book-btn nav-book-leaf dev-text';
       btn._devText = book.devName;
@@ -273,9 +282,301 @@ function buildIconBar() {
     ch.textContent = translit(book.icon);
     btn.appendChild(ch);
     btn.addEventListener('click', () => {
-      openDrawer('nav');
+      if (book.type === 'raga') { showRagaPanel(); }
+      else if (book.type === 'about-menu') { showAbout(); }
+      else { showPlaceholder(book); }
     });
     bar.appendChild(btn);
+  });
+}
+
+// ── Rāga panel ────────────────────────────────────────────────────────────────
+const CHAKRA_NAMES = [
+  'Indu','Netra','Agni','Veda','Bāṇa','Ṛtu',
+  'Ṛṣi','Vasu','Brahma','Disi','Rudra','Āditya'
+];
+
+// 12 chromatic positions with the svara tokens that map to each
+const SVARA_POSITIONS = [
+  { tokens: ['S'],       label: 'S'  },
+  { tokens: ['R1'],      label: 'R₁' },
+  { tokens: ['R2','G1'], label: 'R₂' },  // enharmonic: Chatushruti R = Shuddha G
+  { tokens: ['R3','G2'], label: 'G₂' },  // enharmonic: Shatshruti R = Sadharana G
+  { tokens: ['G3'],      label: 'G₃' },
+  { tokens: ['M1'],      label: 'M₁' },
+  { tokens: ['M2'],      label: 'M₂' },
+  { tokens: ['P'],       label: 'P'  },
+  { tokens: ['D1'],      label: 'D₁' },
+  { tokens: ['D2','N1'], label: 'N₁' },  // enharmonic: Chatushruti D = Shuddha N
+  { tokens: ['D3','N2'], label: 'N₂' },  // enharmonic: Shatshruti D = Kaisika N
+  { tokens: ['N3'],      label: 'N₃' },
+];
+
+let _ragaData = null;
+
+async function loadRagaData() {
+  if (_ragaData) return _ragaData;
+  const res = await fetch('data/ragas_janya.json');
+  const raw = await res.json();
+  const map = new Map();
+  for (const [name, v] of Object.entries(raw)) {
+    const no = v.parent_melakarta_no;
+    if (!map.has(no)) {
+      map.set(no, {
+        no,
+        name: v.parent_melakarta_name.replace(/^\d+\s+/, ''),
+        ragas: [],
+      });
+    }
+    map.get(no).ragas.push({
+      name,
+      aro: v.aro,
+      ava: v.ava,
+      aroT: new Set(v.aro_ascii.split(/\s+/).filter(Boolean)),
+      avaT: new Set(v.ava_ascii.split(/\s+/).filter(Boolean)),
+    });
+  }
+  for (const m of map.values()) m.ragas.sort((a, b) => a.name.localeCompare(b.name));
+  _ragaData = map;
+  return _ragaData;
+}
+
+function buildSvaraChart(aroT, avaT) {
+  const wrap = document.createElement('div');
+  wrap.className = 'svara-chart';
+  SVARA_POSITIONS.forEach(pos => {
+    const inA = pos.tokens.some(t => aroT.has(t));
+    const inV = pos.tokens.some(t => avaT.has(t));
+    const box = document.createElement('div');
+    box.className = 'svara-box ' + (inA && inV ? 'svara-both' : inA ? 'svara-aro' : inV ? 'svara-ava' : 'svara-absent');
+    box.textContent = pos.label;
+    wrap.appendChild(box);
+  });
+  return wrap;
+}
+
+function renderRagaDetail(raga, mela, container) {
+  container.innerHTML = '';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'raga-detail-name';
+  nameEl.textContent = raga.name;
+  container.appendChild(nameEl);
+
+  const parentEl = document.createElement('div');
+  parentEl.className = 'raga-detail-parent';
+  parentEl.textContent = `Melakarta ${mela.no} — ${mela.name}`;
+  container.appendChild(parentEl);
+
+  const scales = document.createElement('div');
+  scales.className = 'raga-scales';
+  [['↑ Ārohana', 'scale-aro', raga.aro], ['↓ Avarohana', 'scale-ava', raga.ava]].forEach(([lbl, cls, text]) => {
+    const row = document.createElement('div');
+    row.className = 'raga-scale-row';
+    const labelEl = document.createElement('span');
+    labelEl.className = `scale-label ${cls}`;
+    labelEl.textContent = lbl;
+    const textEl = document.createElement('span');
+    textEl.className = 'scale-text';
+    textEl.textContent = text;
+    row.appendChild(labelEl);
+    row.appendChild(textEl);
+    scales.appendChild(row);
+  });
+  container.appendChild(scales);
+
+  const legend = document.createElement('div');
+  legend.className = 'svara-legend';
+  legend.innerHTML = '<span class="svara-leg svara-aro">↑</span> Ārohana &nbsp;<span class="svara-leg svara-ava">↓</span> Avarohana &nbsp;<span class="svara-leg svara-both">↕</span> Both';
+  container.appendChild(legend);
+
+  container.appendChild(buildSvaraChart(raga.aroT, raga.avaT));
+}
+
+async function showRagaPanel() {
+  const panel = document.getElementById('panel-raga');
+  showPanel('raga');
+  if (panel._built) return;
+  panel._built = true;
+
+  // Show panel structure immediately, load data async
+  panel.innerHTML = '';
+
+  const searchBar = document.createElement('div');
+  searchBar.className = 'raga-search-bar';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'text';
+  searchInput.className = 'raga-search-input';
+  searchInput.placeholder = 'Search rāga name…';
+  searchInput.autocomplete = 'off';
+  searchInput.spellcheck = false;
+  searchBar.appendChild(searchInput);
+  panel.appendChild(searchBar);
+
+  const body = document.createElement('div');
+  body.className = 'raga-body';
+  panel.appendChild(body);
+
+  const left = document.createElement('div');
+  left.className = 'raga-left';
+  body.appendChild(left);
+
+  const right = document.createElement('div');
+  right.className = 'raga-right';
+  body.appendChild(right);
+
+  const prompt = document.createElement('div');
+  prompt.className = 'raga-prompt';
+  prompt.textContent = 'Loading rāga data…';
+  right.appendChild(prompt);
+
+  const janyaWrap = document.createElement('div');
+  janyaWrap.className = 'janya-wrap';
+  janyaWrap.style.display = 'none';
+  right.appendChild(janyaWrap);
+
+  const detailWrap = document.createElement('div');
+  detailWrap.className = 'raga-detail-wrap';
+  detailWrap.style.display = 'none';
+  right.appendChild(detailWrap);
+
+  let melaMap;
+  try {
+    melaMap = await loadRagaData();
+  } catch (e) {
+    prompt.textContent = 'Failed to load rāga data.';
+    return;
+  }
+  prompt.textContent = 'Select a melakarta to browse its janya rāgas';
+
+  let activeMelaTile = null;
+
+  function openMela(mela, tile) {
+    if (activeMelaTile) activeMelaTile.classList.remove('active');
+    activeMelaTile = tile;
+    tile.classList.add('active');
+
+    prompt.style.display = 'none';
+    janyaWrap.style.display = '';
+    detailWrap.style.display = 'none';
+    janyaWrap.innerHTML = '';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'janya-header';
+    hdr.textContent = `${mela.name} — ${mela.ragas.length} janya rāga${mela.ragas.length === 1 ? '' : 's'}`;
+    janyaWrap.appendChild(hdr);
+
+    const pills = document.createElement('div');
+    pills.className = 'janya-pills';
+    mela.ragas.forEach(raga => {
+      const btn = document.createElement('button');
+      btn.className = 'janya-pill';
+      btn.textContent = raga.name;
+      btn.addEventListener('click', () => {
+        pills.querySelectorAll('.janya-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        detailWrap.style.display = '';
+        renderRagaDetail(raga, mela, detailWrap);
+        detailWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      pills.appendChild(btn);
+    });
+    janyaWrap.appendChild(pills);
+  }
+
+  // Build melakarta grid (12 chakras × 6)
+  for (let chakra = 0; chakra < 12; chakra++) {
+    const chakraDiv = document.createElement('div');
+    chakraDiv.className = 'mela-chakra';
+
+    const chakraLabel = document.createElement('span');
+    chakraLabel.className = 'chakra-label';
+    chakraLabel.textContent = CHAKRA_NAMES[chakra];
+    chakraDiv.appendChild(chakraLabel);
+
+    const tilesRow = document.createElement('div');
+    tilesRow.className = 'chakra-tiles';
+
+    for (let i = 1; i <= 6; i++) {
+      const no = chakra * 6 + i;
+      const mela = melaMap.get(no);
+      const tile = document.createElement('button');
+      tile.className = 'mela-tile';
+      if (mela) tile.title = `${mela.name} (${mela.ragas.length} janyas)`;
+
+      const numEl = document.createElement('span');
+      numEl.className = 'mela-num';
+      numEl.textContent = no;
+      tile.appendChild(numEl);
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'mela-name';
+      nameEl.textContent = mela ? mela.name : '';
+      tile.appendChild(nameEl);
+
+      if (mela) {
+        tile.addEventListener('click', () => openMela(mela, tile));
+      } else {
+        tile.disabled = true;
+        tile.classList.add('mela-tile-empty');
+      }
+      tilesRow.appendChild(tile);
+    }
+
+    chakraDiv.appendChild(tilesRow);
+    left.appendChild(chakraDiv);
+  }
+
+  // Search
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      left.style.display = '';
+      if (!activeMelaTile) {
+        prompt.style.display = '';
+        janyaWrap.style.display = 'none';
+      }
+      return;
+    }
+
+    left.style.display = 'none';
+    prompt.style.display = 'none';
+    detailWrap.style.display = 'none';
+    janyaWrap.style.display = '';
+    janyaWrap.innerHTML = '';
+
+    const results = [];
+    melaMap.forEach(mela => mela.ragas.forEach(r => {
+      if (r.name.toLowerCase().includes(q)) results.push({ raga: r, mela });
+    }));
+
+    const hdr = document.createElement('div');
+    hdr.className = 'janya-header';
+    hdr.textContent = results.length ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'No rāgas found';
+    janyaWrap.appendChild(hdr);
+
+    if (results.length) {
+      const pills = document.createElement('div');
+      pills.className = 'janya-pills';
+      results.forEach(({ raga, mela }) => {
+        const btn = document.createElement('button');
+        btn.className = 'janya-pill';
+        btn.innerHTML = `${raga.name} <span class="janya-mela-tag">${mela.no}</span>`;
+        btn.addEventListener('click', () => {
+          pills.querySelectorAll('.janya-pill').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          detailWrap.style.display = '';
+          renderRagaDetail(raga, mela, detailWrap);
+          detailWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        pills.appendChild(btn);
+      });
+      janyaWrap.appendChild(pills);
+    }
+  });
+
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); }
   });
 }
 
