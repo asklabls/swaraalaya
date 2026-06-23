@@ -30,11 +30,17 @@ const THEMES = [
 
 // ── Book catalogue ────────────────────────────────────────────────────────────
 const BOOKS = [
-  { id: 'svara',  devName: 'स्वर',  engName: 'Svara',  type: 'placeholder', icon: 'स्व', placeholderIcon: '𝄞' },
-  { id: 'raga',   devName: 'राग',   engName: 'Rāga',   type: 'raga',        icon: 'राग' },
-  { id: 'tala',   devName: 'ताल',   engName: 'Tāḷa',   type: 'placeholder', icon: 'ता',  placeholderIcon: '🥁' },
-  { id: 'kriti',  devName: 'कृति',  engName: 'Kṛti',   type: 'placeholder', icon: 'कृ',  placeholderIcon: '📜' },
-  { id: 'about',  devName: 'About', engName: 'About',  type: 'about-menu',  icon: 'Ab',
+  { id: 'melakarta', devName: 'मेलकर्त', engName: 'Melakarta', type: 'placeholder', icon: 'मे', placeholderIcon: '🎼' },
+  { id: 'raga',      devName: 'राग',     engName: 'Rāga',      type: 'raga',        icon: 'रा' },
+  { id: 'kriti',     devName: 'कृति',    engName: 'Kṛti',      type: 'placeholder', icon: 'कृ', placeholderIcon: '📜',
+    sections: [
+      { id: 'tyagaraja',    engName: 'Tyāgarāja'    },
+      { id: 'shyamasastry', engName: 'Śyāma Śāstri' },
+      { id: 'dikshitar',    engName: 'Dīkṣitar'     },
+    ]
+  },
+  { id: 'books', devName: 'Books', engName: 'Books', type: 'placeholder', icon: 'Bk', placeholderIcon: '📚' },
+  { id: 'about', devName: 'About', engName: 'About', type: 'about-menu',  icon: 'Ab',
     sections: [
       { id: 'about',   engName: 'About'   },
       { id: 'contact', engName: 'Contact' },
@@ -205,7 +211,7 @@ function applyPinState() {
 }
 
 // ── Panel switcher ────────────────────────────────────────────────────────────
-const PANELS = ['welcome', 'placeholder', 'raga', 'tala', 'kriti', 'svara', 'about', 'translit'];
+const PANELS = ['welcome', 'placeholder', 'melakarta', 'raga', 'kriti', 'books', 'about', 'translit'];
 
 
 function showPanel(name) {
@@ -234,14 +240,25 @@ function buildNavTree() {
 
     } else if (book.type === 'placeholder') {
       const btn = document.createElement('button');
-      btn.className = 'nav-book-btn nav-book-leaf dev-text';
+      btn.className = 'nav-book-btn dev-text' + (book.sections?.length ? '' : ' nav-book-leaf');
       btn._devText = book.devName;
       btn.textContent = translit(book.devName);
-      btn.addEventListener('click', () => {
-        closeDrawer();
-        showPlaceholder(book);
-      });
       item.appendChild(btn);
+      if (book.sections?.length) {
+        const sections = document.createElement('div');
+        sections.className = 'nav-sections';
+        book.sections.forEach(sec => {
+          const s = document.createElement('button');
+          s.className = 'nav-section-btn';
+          s.textContent = sec.engName;
+          s.addEventListener('click', () => { closeDrawer(); showPlaceholder({ ...book, devName: sec.engName, engName: sec.engName }); });
+          sections.appendChild(s);
+        });
+        btn.addEventListener('click', () => sections.classList.toggle('open'));
+        item.appendChild(sections);
+      } else {
+        btn.addEventListener('click', () => { closeDrawer(); showPlaceholder(book); });
+      }
 
     } else if (book.type === 'about-menu') {
       const btn = document.createElement('button');
@@ -282,9 +299,9 @@ function buildIconBar() {
     ch.textContent = translit(book.icon);
     btn.appendChild(ch);
     btn.addEventListener('click', () => {
-      if (book.type === 'raga') { showRagaPanel(); }
+      if      (book.type === 'raga')       { showRagaPanel(); }
       else if (book.type === 'about-menu') { showAbout(); }
-      else { showPlaceholder(book); }
+      else                                 { showPlaceholder(book); }
     });
     bar.appendChild(btn);
   });
