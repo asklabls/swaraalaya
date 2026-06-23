@@ -573,22 +573,36 @@ body.nav-pinned #drawer-nav .drawer-close { display: none; }
   display: flex; justify-content: center;
   padding: 20px 0 10px;
 }
-.mela-tooltip {
+.mela-popup {
   position: fixed; z-index: 9999;
   background: var(--bar-bg); color: var(--bar-fg);
-  border-radius: 8px; padding: 10px 14px;
-  font-size: .82em; line-height: 1.65;
-  box-shadow: 0 4px 20px rgba(0,0,0,.3);
-  pointer-events: none; min-width: 170px;
+  border-radius: 10px; padding: 0;
+  font-size: .85em; line-height: 1.5;
+  box-shadow: 0 6px 28px rgba(0,0,0,.35);
+  min-width: 200px; max-width: 240px;
+  overflow: hidden;
 }
-.mela-tt-title {
-  font-weight: 700; font-size: .9em;
+.mela-popup-title {
+  font-weight: 700; font-size: .88em;
   color: var(--accent);
-  margin-bottom: 5px; padding-bottom: 4px;
-  border-bottom: 1px solid rgba(255,255,255,.15);
+  padding: 10px 14px 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  margin-left: 0;
 }
-.mela-tt-range { opacity: .6; font-size: .85em; font-weight: 400; }
-.mela-tt-item { padding: 1px 0; opacity: .88; }
+.mela-tt-range { opacity: .6; font-size: .85em; font-weight: 400; margin-left: 4px; }
+.mela-popup-list { padding: 4px 0; }
+.mela-popup-item {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 7px 14px;
+  background: none; border: none; color: var(--bar-fg);
+  font-size: .85em; cursor: pointer; text-align: left;
+  transition: background .1s;
+}
+.mela-popup-item:hover { background: rgba(255,255,255,.1); }
+.mela-popup-no {
+  min-width: 22px; font-size: .78em; font-weight: 700;
+  opacity: .55; flex-shrink: 0;
+}
 .mela-chakra-detail {
   max-width: 520px; margin: 4px auto 0; padding: 0 16px 40px;
 }

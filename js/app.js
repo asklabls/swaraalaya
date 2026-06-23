@@ -372,7 +372,10 @@ async function showMelakartsPanel(filter) {
 }
 
 function buildMelakartsPanel(panel, melaMap) {
-  const SIZE = 500, CX = 250, CY = 250, R = 228, R_INNER = 88, R_MID = 158;
+  // 30% bigger: R 228→296, inner hole bigger: R_INNER 88→130
+  // Placeholder circles touch outer edge: center at R−IMG_R, radius IMG_R
+  const SIZE = 650, CX = 325, CY = 325, R = 296, R_INNER = 130, IMG_R = 56;
+  const IMG_CX_R = R - IMG_R; // distance from wheel center to image circle center
 
   const wheelWrap = document.createElement('div');
   wheelWrap.className = 'mela-wheel-wrap';
@@ -380,14 +383,29 @@ function buildMelakartsPanel(panel, melaMap) {
 
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
-  svg.style.cssText = 'width:100%;max-width:480px;display:block;margin:0 auto;';
+  svg.style.cssText = 'width:100%;max-width:624px;display:block;margin:0 auto;';
   wheelWrap.appendChild(svg);
 
-  const tooltip = document.createElement('div');
-  tooltip.className = 'mela-tooltip';
-  tooltip.style.display = 'none';
-  document.body.appendChild(tooltip);
-  panel._tooltip = tooltip;
+  // Interactive popup — hover sector to show, move into popup to click
+  const popup = document.createElement('div');
+  popup.className = 'mela-popup';
+  popup.style.display = 'none';
+  document.body.appendChild(popup);
+  panel._popup = popup;
+
+  let activePathEl = null;
+  let _hideTimer = null;
+
+  function scheduleHide() {
+    _hideTimer = setTimeout(() => {
+      popup.style.display = 'none';
+      if (activePathEl) { activePathEl.removeAttribute('fill-opacity'); activePathEl = null; }
+    }, 180);
+  }
+  function cancelHide() { clearTimeout(_hideTimer); }
+
+  popup.addEventListener('mouseenter', cancelHide);
+  popup.addEventListener('mouseleave', scheduleHide);
 
   const detail = document.createElement('div');
   detail.className = 'mela-chakra-detail';
@@ -409,7 +427,6 @@ function buildMelakartsPanel(panel, melaMap) {
     const ix1 = CX + R_INNER * Math.cos(s1), iy1 = CY + R_INNER * Math.sin(s1);
     const ix2 = CX + R_INNER * Math.cos(s2), iy2 = CY + R_INNER * Math.sin(s2);
 
-    // Sector path
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', `M ${ix1} ${iy1} L ${ox1} ${oy1} A ${R} ${R} 0 0 1 ${ox2} ${oy2} L ${ix2} ${iy2} A ${R_INNER} ${R_INNER} 0 0 0 ${ix1} ${iy1} Z`);
     path.setAttribute('fill', color);
@@ -417,61 +434,73 @@ function buildMelakartsPanel(panel, melaMap) {
     path.setAttribute('stroke-width', '2.5');
     path.setAttribute('data-chakra', chakraNo);
     path.style.cursor = 'pointer';
-    path.style.transition = 'fill-opacity .15s';
+    path.style.transition = 'fill-opacity .12s';
     svg.appendChild(path);
 
-    // Placeholder circle (future: replace with <image>)
-    const imgX = CX + R_MID * Math.cos(sm);
-    const imgY = CY + R_MID * Math.sin(sm);
+    // Placeholder circle — center touches outer edge (IMG_CX_R from wheel center)
+    const imgX = CX + IMG_CX_R * Math.cos(sm);
+    const imgY = CY + IMG_CX_R * Math.sin(sm);
 
     const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circ.setAttribute('cx', imgX); circ.setAttribute('cy', imgY); circ.setAttribute('r', '34');
-    circ.setAttribute('fill', 'rgba(255,255,255,0.32)');
+    circ.setAttribute('cx', imgX); circ.setAttribute('cy', imgY); circ.setAttribute('r', IMG_R);
+    circ.setAttribute('fill', 'rgba(255,255,255,0.30)');
     circ.setAttribute('pointer-events', 'none');
     svg.appendChild(circ);
 
     // Chakra number
     const numT = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    numT.setAttribute('x', imgX); numT.setAttribute('y', imgY - 5);
+    numT.setAttribute('x', imgX); numT.setAttribute('y', imgY - 7);
     numT.setAttribute('text-anchor', 'middle'); numT.setAttribute('dominant-baseline', 'middle');
-    numT.setAttribute('font-size', '15'); numT.setAttribute('font-weight', '700');
+    numT.setAttribute('font-size', '18'); numT.setAttribute('font-weight', '700');
     numT.setAttribute('fill', 'rgba(0,0,0,0.65)'); numT.setAttribute('pointer-events', 'none');
     numT.textContent = chakraNo;
     svg.appendChild(numT);
 
     // Chakra name
     const nameT = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    nameT.setAttribute('x', imgX); nameT.setAttribute('y', imgY + 11);
+    nameT.setAttribute('x', imgX); nameT.setAttribute('y', imgY + 13);
     nameT.setAttribute('text-anchor', 'middle'); nameT.setAttribute('dominant-baseline', 'middle');
-    nameT.setAttribute('font-size', '8'); nameT.setAttribute('fill', 'rgba(0,0,0,0.55)');
+    nameT.setAttribute('font-size', '9.5'); nameT.setAttribute('fill', 'rgba(0,0,0,0.55)');
     nameT.setAttribute('pointer-events', 'none');
     nameT.textContent = CHAKRA_NAMES[i];
     svg.appendChild(nameT);
 
-    // Tooltip data
     const melaNumbers = Array.from({length: 6}, (_, j) => melaStart + j);
-    const melaItems = melaNumbers.map(no => {
-      const m = melaMap.get(no);
-      return `${no}. ${m ? m.name : '—'}`;
-    });
 
-    path.addEventListener('mouseenter', () => {
-      path.setAttribute('fill-opacity', '0.72');
-      tooltip.innerHTML = `<div class="mela-tt-title">${CHAKRA_NAMES[i]} &nbsp;<span class="mela-tt-range">${melaStart}–${melaStart + 5}</span></div>` +
-        melaItems.map(n => `<div class="mela-tt-item">${n}</div>`).join('');
-      tooltip.style.display = '';
-    });
-    path.addEventListener('mousemove', e => {
-      let l = e.clientX + 14, t = e.clientY - 10;
-      if (l + 185 > window.innerWidth) l = e.clientX - 195;
-      tooltip.style.left = l + 'px'; tooltip.style.top = t + 'px';
+    path.addEventListener('mouseenter', e => {
+      cancelHide();
+      if (activePathEl && activePathEl !== path) activePathEl.removeAttribute('fill-opacity');
+      activePathEl = path;
+      path.setAttribute('fill-opacity', '0.75');
+
+      // Build popup
+      popup.innerHTML = `<div class="mela-popup-title" style="border-left:3px solid ${color}; padding-left:10px">
+        ${CHAKRA_NAMES[i]} Chakra <span class="mela-tt-range">${melaStart}–${melaStart + 5}</span>
+      </div>`;
+      const list = document.createElement('div');
+      list.className = 'mela-popup-list';
+      melaNumbers.forEach(no => {
+        const m = melaMap.get(no);
+        const btn = document.createElement('button');
+        btn.className = 'mela-popup-item';
+        btn.innerHTML = `<span class="mela-popup-no">${no}</span>${m ? m.name : '—'}`;
+        if (m) btn.addEventListener('click', () => { popup.style.display = 'none'; showRagaPanel(no); });
+        list.appendChild(btn);
+      });
+      popup.appendChild(list);
+
+      // Position near cursor, stay on screen
+      popup.style.display = '';
+      const pw = popup.offsetWidth || 215, ph = popup.offsetHeight || 230;
+      let l = e.clientX + 14, t = e.clientY - 20;
+      if (l + pw > window.innerWidth - 8)  l = e.clientX - pw - 14;
+      if (t + ph > window.innerHeight - 8) t = window.innerHeight - ph - 8;
+      if (t < 8) t = 8;
+      popup.style.left = l + 'px'; popup.style.top = t + 'px';
     });
     path.addEventListener('mouseleave', () => {
       path.removeAttribute('fill-opacity');
-      tooltip.style.display = 'none';
-    });
-    path.addEventListener('click', () => {
-      showChakraDetail(detail, i, melaNumbers, melaMap, color);
+      scheduleHide();
     });
   }
 
@@ -482,16 +511,16 @@ function buildMelakartsPanel(panel, melaMap) {
   svg.appendChild(hole);
 
   const cNum = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  cNum.setAttribute('x', CX); cNum.setAttribute('y', CY - 8);
+  cNum.setAttribute('x', CX); cNum.setAttribute('y', CY - 10);
   cNum.setAttribute('text-anchor', 'middle'); cNum.setAttribute('dominant-baseline', 'middle');
-  cNum.setAttribute('font-size', '22'); cNum.setAttribute('font-weight', '700');
+  cNum.setAttribute('font-size', '28'); cNum.setAttribute('font-weight', '700');
   cNum.setAttribute('fill', 'var(--muted)'); cNum.textContent = '72';
   svg.appendChild(cNum);
 
   const cSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  cSub.setAttribute('x', CX); cSub.setAttribute('y', CY + 12);
+  cSub.setAttribute('x', CX); cSub.setAttribute('y', CY + 16);
   cSub.setAttribute('text-anchor', 'middle'); cSub.setAttribute('dominant-baseline', 'middle');
-  cSub.setAttribute('font-size', '9'); cSub.setAttribute('fill', 'var(--muted)');
+  cSub.setAttribute('font-size', '11'); cSub.setAttribute('fill', 'var(--muted)');
   cSub.textContent = 'melakartas';
   svg.appendChild(cSub);
 }
