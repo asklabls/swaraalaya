@@ -566,3 +566,53 @@ body.nav-pinned #drawer-nav .drawer-close { display: none; }
   margin: 1px;
 }
 .tag-accent { background: var(--accent); color: #fff; }
+
+/* ── Melakarta wheel ────────────────────────────────────────────── */
+#panel-melakarta { max-width: none; margin: 0; }
+.mela-wheel-wrap {
+  display: flex; justify-content: center;
+  padding: 20px 0 10px;
+}
+.mela-tooltip {
+  position: fixed; z-index: 9999;
+  background: var(--bar-bg); color: var(--bar-fg);
+  border-radius: 8px; padding: 10px 14px;
+  font-size: .82em; line-height: 1.65;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  pointer-events: none; min-width: 170px;
+}
+.mela-tt-title {
+  font-weight: 700; font-size: .9em;
+  color: var(--accent);
+  margin-bottom: 5px; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.mela-tt-range { opacity: .6; font-size: .85em; font-weight: 400; }
+.mela-tt-item { padding: 1px 0; opacity: .88; }
+.mela-chakra-detail {
+  max-width: 520px; margin: 4px auto 0; padding: 0 16px 40px;
+}
+.mela-detail-header {
+  font-size: 1em; font-weight: 700; color: var(--text);
+  margin-bottom: 12px; padding: 8px 0 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.mela-detail-tiles {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.mela-detail-tile {
+  padding: 10px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--bg-card);
+  cursor: pointer; text-align: left;
+  transition: box-shadow .12s, border-color .12s;
+}
+.mela-detail-tile:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.mela-detail-no {
+  display: block; font-size: .68em; font-weight: 700;
+  color: var(--muted); margin-bottom: 3px; letter-spacing: .03em;
+}
+.mela-detail-name { font-size: .82em; color: var(--text); line-height: 1.3; font-weight: 600; }
+.mela-detail-count { font-size: .7em; color: var(--muted); margin-top: 4px; }
+@media (max-width: 480px) {
+  .mela-detail-tiles { grid-template-columns: repeat(2, 1fr); }
+}

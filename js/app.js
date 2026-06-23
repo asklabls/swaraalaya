@@ -30,17 +30,24 @@ const THEMES = [
 
 // ── Book catalogue ────────────────────────────────────────────────────────────
 const BOOKS = [
-  { id: 'melakarta', devName: 'मेलकर्त', engName: 'Melakarta', type: 'placeholder', icon: 'मे', placeholderIcon: '🎼' },
-  { id: 'raga',      devName: 'राग',     engName: 'Rāga',      type: 'raga',        icon: 'रा' },
-  { id: 'kriti',     devName: 'कृति',    engName: 'Kṛti',      type: 'placeholder', icon: 'कृ', placeholderIcon: '📜',
+  { id: 'melakarta',    devName: 'मेलकर्ता',  engName: 'Melakarta',    type: 'melakarta', icon: 'मे',
     sections: [
-      { id: 'tyagaraja',    engName: 'Tyāgarāja'    },
-      { id: 'shyamasastry', engName: 'Śyāma Śāstri' },
-      { id: 'dikshitar',    engName: 'Dīkṣitar'     },
+      { id: 'shuddha', devName: 'शुद्धमध्यम', engName: 'Śuddha Madhyama' },
+      { id: 'prati',   devName: 'प्रतिमध्यम', engName: 'Prati Madhyama'  },
     ]
   },
-  { id: 'books', devName: 'Books', engName: 'Books', type: 'placeholder', icon: 'Bk', placeholderIcon: '📚' },
-  { id: 'about', devName: 'About', engName: 'About', type: 'about-menu',  icon: 'Ab',
+  { id: 'raga',         devName: 'राग',       engName: 'Rāga',          type: 'raga',        icon: 'रा' },
+  { id: 'ragalakshana', devName: 'रागलक्षण',  engName: 'Rāgalakṣaṇa',  type: 'placeholder', icon: 'ल',  placeholderIcon: '♩' },
+  { id: 'books',        devName: 'Books',     engName: 'Books',         type: 'placeholder', icon: 'Bk', placeholderIcon: '📚' },
+  { id: 'composers',    devName: 'Composers', engName: 'Composers',     type: 'placeholder', icon: 'Co', placeholderIcon: '🎵',
+    sections: [
+      { id: 'tyagaraja',    devName: 'त्यागराज',     engName: 'Tyāgarāja'    },
+      { id: 'shyamasastry', devName: 'श्यामशास्त्रि', engName: 'Śyāma Śāstri' },
+      { id: 'dikshitar',    devName: 'दीक्षितार',    engName: 'Dīkṣitar'     },
+    ]
+  },
+  { id: 'theory',       devName: 'Theory',    engName: 'Theory',        type: 'placeholder', icon: 'Th', placeholderIcon: '📖' },
+  { id: 'about',        devName: 'About',     engName: 'About',         type: 'about-menu',  icon: 'Ab',
     sections: [
       { id: 'about',   engName: 'About'   },
       { id: 'contact', engName: 'Contact' },
@@ -211,7 +218,7 @@ function applyPinState() {
 }
 
 // ── Panel switcher ────────────────────────────────────────────────────────────
-const PANELS = ['welcome', 'placeholder', 'melakarta', 'raga', 'kriti', 'books', 'about', 'translit'];
+const PANELS = ['welcome', 'placeholder', 'melakarta', 'raga', 'ragalakshana', 'books', 'composers', 'theory', 'about', 'translit'];
 
 
 function showPanel(name) {
@@ -230,7 +237,31 @@ function buildNavTree() {
     const item = document.createElement('div');
     item.className = 'nav-book';
 
-    if (book.type === 'raga') {
+    if (book.type === 'melakarta') {
+      const btn = document.createElement('button');
+      btn.className = 'nav-book-btn dev-text';
+      btn._devText = book.devName;
+      btn.textContent = translit(book.devName);
+      item.appendChild(btn);
+
+      const sections = document.createElement('div');
+      sections.className = 'nav-sections';
+      book.sections.forEach(sec => {
+        const s = document.createElement('button');
+        s.className = 'nav-section-btn dev-text';
+        s._devText = sec.devName;
+        s.textContent = translit(sec.devName);
+        s.addEventListener('click', () => { closeDrawer(); showMelakartsPanel(sec.id); });
+        sections.appendChild(s);
+      });
+      btn.addEventListener('click', () => {
+        sections.classList.toggle('open');
+        showMelakartsPanel();
+        closeDrawer();
+      });
+      item.appendChild(sections);
+
+    } else if (book.type === 'raga') {
       const btn = document.createElement('button');
       btn.className = 'nav-book-btn nav-book-leaf dev-text';
       btn._devText = book.devName;
@@ -299,12 +330,214 @@ function buildIconBar() {
     ch.textContent = translit(book.icon);
     btn.appendChild(ch);
     btn.addEventListener('click', () => {
-      if      (book.type === 'raga')       { showRagaPanel(); }
+      if      (book.type === 'melakarta')  { showMelakartsPanel(); }
+      else if (book.type === 'raga')       { showRagaPanel(); }
       else if (book.type === 'about-menu') { showAbout(); }
       else                                 { showPlaceholder(book); }
     });
     bar.appendChild(btn);
   });
+}
+
+// ── Melakarta wheel ───────────────────────────────────────────────────────────
+const CHAKRA_COLORS = [
+  '#e8836e', '#f0a24e', '#d4c44a', '#7ab856', '#4aad8a', '#3b9db0',  // M1: warm
+  '#5a8fd4', '#7b6fc8', '#a866c0', '#d05a8e', '#c0685c', '#8a9ab0',  // M2: cool
+];
+
+function applyMelaFilter(panel, filter) {
+  panel.querySelectorAll('[data-chakra]').forEach(el => {
+    const n = +el.dataset.chakra;
+    el.style.opacity = !filter ? '1'
+      : filter === 'shuddha' ? (n <= 6  ? '1' : '0.25')
+      :                        (n > 6   ? '1' : '0.25');
+  });
+}
+
+async function showMelakartsPanel(filter) {
+  const panel = document.getElementById('panel-melakarta');
+  showPanel('melakarta');
+
+  if (!panel._built) {
+    panel._built = true;
+    panel.innerHTML = '<div class="raga-loading">Loading…</div>';
+    let melaMap;
+    try { melaMap = await loadRagaData(); }
+    catch (e) { panel.innerHTML = '<div class="raga-loading">Failed to load data.</div>'; return; }
+    panel.innerHTML = '';
+    buildMelakartsPanel(panel, melaMap);
+  }
+
+  applyMelaFilter(panel, filter);
+}
+
+function buildMelakartsPanel(panel, melaMap) {
+  const SIZE = 500, CX = 250, CY = 250, R = 228, R_INNER = 88, R_MID = 158;
+
+  const wheelWrap = document.createElement('div');
+  wheelWrap.className = 'mela-wheel-wrap';
+  panel.appendChild(wheelWrap);
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
+  svg.style.cssText = 'width:100%;max-width:480px;display:block;margin:0 auto;';
+  wheelWrap.appendChild(svg);
+
+  const tooltip = document.createElement('div');
+  tooltip.className = 'mela-tooltip';
+  tooltip.style.display = 'none';
+  document.body.appendChild(tooltip);
+  panel._tooltip = tooltip;
+
+  const detail = document.createElement('div');
+  detail.className = 'mela-chakra-detail';
+  panel.appendChild(detail);
+
+  function deg2rad(d) { return d * Math.PI / 180; }
+
+  for (let i = 0; i < 12; i++) {
+    const chakraNo = i + 1;
+    const color = CHAKRA_COLORS[i];
+    const melaStart = i * 6 + 1;
+
+    const s1 = deg2rad(-90 + i * 30);
+    const s2 = deg2rad(-90 + (i + 1) * 30);
+    const sm = deg2rad(-90 + i * 30 + 15);
+
+    const ox1 = CX + R * Math.cos(s1), oy1 = CY + R * Math.sin(s1);
+    const ox2 = CX + R * Math.cos(s2), oy2 = CY + R * Math.sin(s2);
+    const ix1 = CX + R_INNER * Math.cos(s1), iy1 = CY + R_INNER * Math.sin(s1);
+    const ix2 = CX + R_INNER * Math.cos(s2), iy2 = CY + R_INNER * Math.sin(s2);
+
+    // Sector path
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${ix1} ${iy1} L ${ox1} ${oy1} A ${R} ${R} 0 0 1 ${ox2} ${oy2} L ${ix2} ${iy2} A ${R_INNER} ${R_INNER} 0 0 0 ${ix1} ${iy1} Z`);
+    path.setAttribute('fill', color);
+    path.setAttribute('stroke', '#fff');
+    path.setAttribute('stroke-width', '2.5');
+    path.setAttribute('data-chakra', chakraNo);
+    path.style.cursor = 'pointer';
+    path.style.transition = 'fill-opacity .15s';
+    svg.appendChild(path);
+
+    // Placeholder circle (future: replace with <image>)
+    const imgX = CX + R_MID * Math.cos(sm);
+    const imgY = CY + R_MID * Math.sin(sm);
+
+    const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circ.setAttribute('cx', imgX); circ.setAttribute('cy', imgY); circ.setAttribute('r', '34');
+    circ.setAttribute('fill', 'rgba(255,255,255,0.32)');
+    circ.setAttribute('pointer-events', 'none');
+    svg.appendChild(circ);
+
+    // Chakra number
+    const numT = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    numT.setAttribute('x', imgX); numT.setAttribute('y', imgY - 5);
+    numT.setAttribute('text-anchor', 'middle'); numT.setAttribute('dominant-baseline', 'middle');
+    numT.setAttribute('font-size', '15'); numT.setAttribute('font-weight', '700');
+    numT.setAttribute('fill', 'rgba(0,0,0,0.65)'); numT.setAttribute('pointer-events', 'none');
+    numT.textContent = chakraNo;
+    svg.appendChild(numT);
+
+    // Chakra name
+    const nameT = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    nameT.setAttribute('x', imgX); nameT.setAttribute('y', imgY + 11);
+    nameT.setAttribute('text-anchor', 'middle'); nameT.setAttribute('dominant-baseline', 'middle');
+    nameT.setAttribute('font-size', '8'); nameT.setAttribute('fill', 'rgba(0,0,0,0.55)');
+    nameT.setAttribute('pointer-events', 'none');
+    nameT.textContent = CHAKRA_NAMES[i];
+    svg.appendChild(nameT);
+
+    // Tooltip data
+    const melaNumbers = Array.from({length: 6}, (_, j) => melaStart + j);
+    const melaItems = melaNumbers.map(no => {
+      const m = melaMap.get(no);
+      return `${no}. ${m ? m.name : '—'}`;
+    });
+
+    path.addEventListener('mouseenter', () => {
+      path.setAttribute('fill-opacity', '0.72');
+      tooltip.innerHTML = `<div class="mela-tt-title">${CHAKRA_NAMES[i]} &nbsp;<span class="mela-tt-range">${melaStart}–${melaStart + 5}</span></div>` +
+        melaItems.map(n => `<div class="mela-tt-item">${n}</div>`).join('');
+      tooltip.style.display = '';
+    });
+    path.addEventListener('mousemove', e => {
+      let l = e.clientX + 14, t = e.clientY - 10;
+      if (l + 185 > window.innerWidth) l = e.clientX - 195;
+      tooltip.style.left = l + 'px'; tooltip.style.top = t + 'px';
+    });
+    path.addEventListener('mouseleave', () => {
+      path.removeAttribute('fill-opacity');
+      tooltip.style.display = 'none';
+    });
+    path.addEventListener('click', () => {
+      showChakraDetail(detail, i, melaNumbers, melaMap, color);
+    });
+  }
+
+  // Center hole
+  const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  hole.setAttribute('cx', CX); hole.setAttribute('cy', CY); hole.setAttribute('r', R_INNER - 2);
+  hole.setAttribute('fill', 'var(--bg)');
+  svg.appendChild(hole);
+
+  const cNum = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  cNum.setAttribute('x', CX); cNum.setAttribute('y', CY - 8);
+  cNum.setAttribute('text-anchor', 'middle'); cNum.setAttribute('dominant-baseline', 'middle');
+  cNum.setAttribute('font-size', '22'); cNum.setAttribute('font-weight', '700');
+  cNum.setAttribute('fill', 'var(--muted)'); cNum.textContent = '72';
+  svg.appendChild(cNum);
+
+  const cSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  cSub.setAttribute('x', CX); cSub.setAttribute('y', CY + 12);
+  cSub.setAttribute('text-anchor', 'middle'); cSub.setAttribute('dominant-baseline', 'middle');
+  cSub.setAttribute('font-size', '9'); cSub.setAttribute('fill', 'var(--muted)');
+  cSub.textContent = 'melakartas';
+  svg.appendChild(cSub);
+}
+
+function showChakraDetail(container, chakraIdx, melaNumbers, melaMap, color) {
+  container.innerHTML = '';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'mela-detail-header';
+  hdr.style.cssText = `border-left: 4px solid ${color}; padding-left: 10px;`;
+  hdr.textContent = `${CHAKRA_NAMES[chakraIdx]} Chakra — Melakartas ${melaNumbers[0]}–${melaNumbers[5]}`;
+  container.appendChild(hdr);
+
+  const tiles = document.createElement('div');
+  tiles.className = 'mela-detail-tiles';
+
+  melaNumbers.forEach(no => {
+    const mela = melaMap.get(no);
+    const tile = document.createElement('button');
+    tile.className = 'mela-detail-tile';
+    tile.style.borderTop = `3px solid ${color}`;
+
+    const numEl = document.createElement('span');
+    numEl.className = 'mela-detail-no';
+    numEl.textContent = `Mela ${no}`;
+    tile.appendChild(numEl);
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'mela-detail-name';
+    nameEl.textContent = mela ? mela.name : '—';
+    tile.appendChild(nameEl);
+
+    if (mela) {
+      const countEl = document.createElement('div');
+      countEl.className = 'mela-detail-count';
+      countEl.textContent = `${mela.ragas.length} janya rāgas`;
+      tile.appendChild(countEl);
+
+      tile.addEventListener('click', () => { showRagaPanel(no); });
+    }
+
+    tiles.appendChild(tile);
+  });
+
+  container.appendChild(tiles);
+  container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // ── Rāga panel ────────────────────────────────────────────────────────────────
@@ -330,6 +563,7 @@ const SVARA_POSITIONS = [
 ];
 
 let _ragaData = null;
+let _pendingMelaNo = null;
 
 async function loadRagaData() {
   if (_ragaData) return _ragaData;
@@ -410,10 +644,17 @@ function renderRagaDetail(raga, mela, container) {
   container.appendChild(buildSvaraChart(raga.aroT, raga.avaT));
 }
 
-async function showRagaPanel() {
+async function showRagaPanel(melaNo) {
+  if (melaNo) _pendingMelaNo = melaNo;
   const panel = document.getElementById('panel-raga');
   showPanel('raga');
-  if (panel._built) return;
+  if (panel._built) {
+    if (_pendingMelaNo) {
+      panel.querySelector(`[data-mela="${_pendingMelaNo}"]`)?.click();
+      _pendingMelaNo = null;
+    }
+    return;
+  }
   panel._built = true;
 
   // Show panel structure immediately, load data async
@@ -519,6 +760,7 @@ async function showRagaPanel() {
       const mela = melaMap.get(no);
       const tile = document.createElement('button');
       tile.className = 'mela-tile';
+      tile.dataset.mela = no;
       if (mela) tile.title = `${mela.name} (${mela.ragas.length} janyas)`;
 
       const numEl = document.createElement('span');
@@ -595,6 +837,12 @@ async function showRagaPanel() {
   searchInput.addEventListener('keydown', e => {
     if (e.key === 'Escape') { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); }
   });
+
+  // Pre-select if navigated from wheel
+  if (_pendingMelaNo) {
+    left.querySelector(`[data-mela="${_pendingMelaNo}"]`)?.click();
+    _pendingMelaNo = null;
+  }
 }
 
 // ── Placeholder panel ─────────────────────────────────────────────────────────
