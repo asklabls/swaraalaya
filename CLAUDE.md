@@ -36,7 +36,22 @@ Swaraalaya is a static web app for Carnatic music reference. It is a sibling to 
 `/Users/au/Projects/paniniyam/` — Pāṇinian grammar reference. Do not mix content.
 
 ## Private Scripts
-`/Users/au/Projects/swaralaya-private/scripts/sync.sh` — uploads data to R2 and pushes git repos.
+`/Users/au/Projects/swaraalaya-private/scripts/sync.sh` — uploads data to R2 and pushes git repos.
+
+## Obsidian Vault — Corpus Locations
+
+All OCR'd source material lives in two Obsidian vaults:
+
+| Source | Local Path |
+|--------|-----------|
+| Sangeeta Ratnakara vol. 1 | `/Users/au/Projects/_anant_vault/Books/Sangeeta-Ratnakara-vol1/_Sangeeta-Ratnakara-vol1_combined.md` |
+| Sangeeta Ratnakara vol. 2 | `/Users/au/Projects/Obsidian_Development/OCR/Sangeeta-Ratnakara-vol2/_Sangeeta-Ratnakara-vol2_combined.md` |
+| Sangeeta Ratnakara vol. 3 | `/Users/au/Projects/Obsidian_Development/OCR/Sangeeta-Ratnakara-vol3/_Sangeeta-Ratnakara-vol3_combined.md` |
+| Sangeeta Ratnakara vol. 4 | `/Users/au/Projects/Obsidian_Development/OCR/Sangeeta-Ratnakara-vol4/_Sangeeta-Ratnakara-vol4_combined.md` |
+| Tyāgarāja kīrtanalu | `/Users/au/Projects/Obsidian_Development/OCR/tyagaraja-kirtanalu/_tyagaraja-kirtanalu_combined.md` |
+| Dīkṣitar compositions | `/Users/au/Projects/Obsidian_Development/OCR/dikshitar/_dikshitar_combined.md` |
+| P. Sambamoorthy — South Indian Music (vols I, II, III, V) | `/Users/au/Projects/Obsidian_Development/OCR/South Indian Music-I, II, III and V/` |
+| Bhatkhande Sangeeta Paddhati | On external drive — path TBD |
 
 ## Dependencies
 - `js/sanscript.js` — copied from paniniyam; handles all transliteration via `Sanscript.t(text, from, to)`.
